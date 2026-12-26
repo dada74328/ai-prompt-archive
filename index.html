@@ -270,98 +270,31 @@
     </div>
   </div>
 
-  <!-- Studio / Playground Modal (Upload & Re-Generate) -->
+  <!-- Studio / Playground Modal ($0 Zero-Cost Workflow) -->
   <div id="studioModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4 md:p-6 overflow-y-auto">
     <div class="relative bg-neutral-950 border border-neutral-800 rounded-2xl max-w-3xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden my-auto">
       
       <!-- Studio Header -->
       <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-900">
         <div>
-          <h2 class="text-lg font-medium text-white">生成工作台 · Re-Generate Studio</h2>
-          <p class="text-xs text-neutral-500">上傳照片 ➔ 套用提示詞立即出圖 ➔ 下載並自動備份至雲端「生成圖成品」</p>
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg font-medium text-white">生成工作台 · Re-Generate Studio</h2>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-medium">零額外花費模式</span>
+          </div>
+          <p class="text-xs text-neutral-500 mt-0.5">挑照片與風格變數 ➔ 一鍵複製完整指令貼回 Antigravity 免費出圖並自動備份至「生成圖成品」</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="toggleStudioSettings()" class="text-[11px] px-3 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-neutral-600 text-neutral-300 hover:text-white transition-colors flex items-center gap-1.5">
-            <span>⚙️ API 與雲端備份設定</span>
-            <span id="apiKeyStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-          </button>
-          <button onclick="closeStudio()" class="text-neutral-500 hover:text-white p-1 rounded transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </button>
-        </div>
+        <button onclick="closeStudio()" class="text-neutral-500 hover:text-white p-1 rounded transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
       </div>
 
       <!-- Studio Content (Scrollable) -->
       <div class="p-6 md:p-8 overflow-y-auto space-y-6 custom-scrollbar text-xs">
-
-        <!-- Collapsible API & Cloud Backup Settings -->
-        <div id="studioSettingsPanel" class="hidden rounded-xl bg-neutral-900/80 border border-neutral-800 p-4 space-y-4">
-          <div class="flex items-center justify-between border-b border-neutral-800 pb-2.5">
-            <span class="font-medium text-white">即時出圖 API 與 Google Drive「生成圖成品」備份設定</span>
-            <span class="text-[10px] text-neutral-500">僅保存在您本機瀏覽器，不會上傳公開</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="space-y-1 sm:col-span-2">
-              <div class="flex items-center justify-between">
-                <label class="text-[11px] text-neutral-300">Gemini API Key（必填，才能於網頁直接出圖）</label>
-                <a href="https://aistudio.google.com/apikey" target="_blank" class="text-[10px] text-indigo-400 hover:underline">前往 Google AI Studio 取得 Key ↗</a>
-              </div>
-              <input type="password" id="studioGeminiKey" oninput="saveStudioSettings()" placeholder="貼上您的 AIza... Gemini API Key" class="w-full px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-white focus:outline-none focus:border-indigo-500 font-mono text-xs">
-            </div>
-
-            <div class="space-y-1">
-              <label class="text-[11px] text-neutral-300">生圖模型</label>
-              <select id="studioModelSelect" onchange="saveStudioSettings()" class="w-full px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-white focus:outline-none focus:border-indigo-500 text-xs">
-                <option value="gemini-nano-banana-2.1">Nano Banana 2.1（推薦・高畫質均衡）</option>
-                <option value="gemini-3.1-flash-lite-image">Nano Banana 2 Lite（極速省額度）</option>
-                <option value="gemini-nano-banana-3">Nano Banana 3（旗艦付費版）</option>
-                <option value="gemini-3-pro-image">Nano Banana Pro（專業細節）</option>
-              </select>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div class="space-y-1">
-                <label class="text-[11px] text-neutral-300">畫面比例</label>
-                <select id="studioAspectSelect" onchange="saveStudioSettings()" class="w-full px-2.5 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-white focus:outline-none focus:border-indigo-500 text-xs">
-                  <option value="auto">自動配合配方</option>
-                  <option value="1:1">1:1 方形</option>
-                  <option value="3:4">3:4 直式人像</option>
-                  <option value="4:3">4:3 橫式攝影</option>
-                  <option value="9:16">9:16 短影音直式</option>
-                  <option value="16:9">16:9 電影寬銀幕</option>
-                </select>
-              </div>
-              <div class="space-y-1">
-                <label class="text-[11px] text-neutral-300">解析度</label>
-                <select id="studioSizeSelect" onchange="saveStudioSettings()" class="w-full px-2.5 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-white focus:outline-none focus:border-indigo-500 text-xs">
-                  <option value="1K">1K（標準快速）</option>
-                  <option value="2K">2K（高解析）</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="space-y-1 sm:col-span-2 pt-2 border-t border-neutral-800/80">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="text-[11px] text-neutral-300">Google Drive「生成圖成品」自動備份 Webhook（選填）</label>
-                <div class="flex items-center gap-3">
-                  <button onclick="copyDriveBackupScript()" class="text-[10px] text-emerald-400 hover:underline cursor-pointer">📋 複製雲端備份腳本</button>
-                  <a href="https://drive.google.com/drive/folders/1zxSPxdqnZx5xJbkcsXEacAEni1jRKNg6" target="_blank" class="text-[10px] text-indigo-400 hover:underline">開啟「生成圖成品」資料夾 ↗</a>
-                </div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input type="url" id="studioBackupWebhook" oninput="saveStudioSettings()" placeholder="https://script.google.com/macros/s/.../exec" class="sm:col-span-2 px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-white focus:outline-none focus:border-emerald-500 font-mono text-xs">
-                <input type="password" id="studioBackupToken" oninput="saveStudioSettings()" placeholder="選填：自訂備份密鑰" class="px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-white focus:outline-none focus:border-emerald-500 font-mono text-xs">
-              </div>
-              <p class="text-[10px] text-neutral-500">填妥 Webhook 後，每次生成成品會自動靜默備份到您的 Google Drive「生成圖成品」資料夾；未填時仍可一鍵下載至本機。</p>
-            </div>
-          </div>
-        </div>
         
-        <!-- Step 1: Upload or Choose Image with Client-Side Canvas Compression + Drag & Drop -->
+        <!-- Step 1: Upload or Choose Reference Photo -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <span class="font-mono uppercase tracking-wider text-neutral-400">步驟 1：上傳您的參考照片（或切換預設素材）</span>
+            <span class="font-mono uppercase tracking-wider text-neutral-400">步驟 1：選取參考照片（預覽比對與自動帶入檔名）</span>
             <span id="canvasCompressNotice" class="text-[10px] text-emerald-400 font-mono"></span>
           </div>
 
@@ -370,8 +303,8 @@
             <div id="studioDropZone" onclick="document.getElementById('studioFileInput').click()" ondragover="handleStudioDragOver(event)" ondragleave="handleStudioDragLeave(event)" ondrop="handleStudioDrop(event)" class="border border-dashed border-neutral-800 hover:border-neutral-600 rounded-xl p-5 text-center cursor-pointer transition-all bg-neutral-900/30 flex flex-col items-center justify-center min-h-[140px]">
               <input type="file" id="studioFileInput" accept="image/*" class="hidden" onchange="handleStudioImageUpload(event)">
               <svg class="w-6 h-6 text-neutral-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-              <span class="text-neutral-300 font-medium">點擊或拖曳上傳相片</span>
-              <span class="text-neutral-500 text-[10px] mt-1">支援 JPG、PNG、WebP（自動最佳化至 1280px 高畫質）</span>
+              <span class="text-neutral-300 font-medium">點擊或拖曳載入相片</span>
+              <span class="text-neutral-500 text-[10px] mt-1">支援 JPG、PNG、WebP（本機預覽不上傳外部伺服器）</span>
             </div>
 
             <!-- Preview Card -->
@@ -399,73 +332,61 @@
           </div>
         </div>
 
-        <!-- Step 2: Select Style Recipe -->
-        <div class="space-y-2">
-          <span class="font-mono uppercase tracking-wider text-neutral-400">步驟 2：選擇風格配方</span>
-          <select id="studioRecipeSelect" onchange="handleRecipeChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-800 text-white focus:outline-none focus:border-neutral-600 cursor-pointer">
-            <!-- Populated by JS -->
-          </select>
+        <!-- Step 2: Select Style Recipe & Output Aspect -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2 space-y-2">
+            <span class="font-mono uppercase tracking-wider text-neutral-400">步驟 2：選擇風格配方</span>
+            <select id="studioRecipeSelect" onchange="handleRecipeChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-800 text-white focus:outline-none focus:border-neutral-600 cursor-pointer">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div class="space-y-2">
+            <span class="font-mono uppercase tracking-wider text-neutral-400">輸出比例</span>
+            <select id="studioAspectSelect" class="w-full px-3 py-2.5 rounded-xl bg-neutral-900 border border-neutral-800 text-white focus:outline-none focus:border-neutral-600 cursor-pointer">
+              <option value="auto">自動配合配方</option>
+              <option value="3:4">3:4 直式人像</option>
+              <option value="9:16">9:16 短影音直式</option>
+              <option value="1:1">1:1 方形頭貼</option>
+              <option value="4:3">4:3 橫式攝影</option>
+              <option value="16:9">16:9 電影寬銀幕</option>
+            </select>
+          </div>
         </div>
 
         <!-- Step 3: Interactive Variables Form -->
-        <div class="space-y-3 pt-2">
+        <div class="space-y-3 pt-1">
           <span class="font-mono uppercase tracking-wider text-neutral-400">步驟 3：調整關鍵變數（即時組裝）</span>
           <div id="studioVariablesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <!-- Dynamically populated -->
           </div>
         </div>
 
-        <!-- Step 4: Assembled Live Prompt (Editable) -->
-        <div class="space-y-2 pt-2">
+        <!-- Step 4: Editable Live Prompt -->
+        <div class="space-y-2 pt-1">
           <div class="flex items-center justify-between">
             <span class="font-mono uppercase tracking-wider text-emerald-400">步驟 4：即時組裝的專屬 Prompt（可直接微調）</span>
-            <button onclick="copyStudioResultPrompt()" id="btnStudioCopy" class="text-emerald-400 hover:text-white transition-colors">
-              一鍵複製
+            <button onclick="copyStudioResultPrompt()" id="btnStudioCopy" class="text-emerald-400 hover:text-white transition-colors cursor-pointer">
+              複製純 Prompt
             </button>
           </div>
           <textarea id="studioResultPrompt" rows="4" class="w-full p-4 rounded-xl bg-neutral-900 border border-neutral-800 text-xs font-mono text-emerald-400 leading-relaxed focus:outline-none focus:border-emerald-500/60 resize-y"></textarea>
         </div>
 
-        <!-- Step 5: Live Generation Output & Download / Cloud Backup -->
-        <div id="studioOutputSection" class="hidden space-y-3 pt-3 border-t border-neutral-800">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-mono uppercase tracking-wider text-indigo-400">✨ 生成結果成品區</span>
-            <span id="studioGenStatus" class="text-[11px] text-neutral-400"></span>
-          </div>
-
-          <!-- Loading State -->
-          <div id="studioGenLoading" class="hidden rounded-2xl bg-neutral-900/70 border border-neutral-800 p-8 flex flex-col items-center justify-center gap-3 text-center">
-            <div class="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-            <div class="text-sm text-white font-medium">正在根據您的參考照與提示詞生成成品...</div>
-            <div id="studioGenTimer" class="text-[11px] text-neutral-500 font-mono">已耗時 0 秒（通常需要 10～30 秒）</div>
-          </div>
-
-          <!-- Error Box -->
-          <div id="studioGenError" class="hidden rounded-xl bg-rose-950/50 border border-rose-800/70 p-4 text-rose-200 text-xs leading-relaxed"></div>
-
-          <!-- Result Display -->
-          <div id="studioGenResultBox" class="hidden space-y-4">
-            <div class="rounded-2xl overflow-hidden bg-black border border-neutral-800 flex items-center justify-center max-h-[460px]">
-              <img id="studioGeneratedImg" src="" alt="Generated Result" class="max-h-[460px] w-auto object-contain">
+        <!-- Zero-Cost Quick Flow Guide -->
+        <div class="rounded-xl bg-neutral-900/60 border border-neutral-800/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="text-white font-medium text-xs">免費出圖＋自動備份至「生成圖成品」流程</div>
+            <div class="text-neutral-400 text-[11px] leading-relaxed">
+              點右下角藍色按鈕複製完整任務指令 ➔ 貼回 <span class="text-indigo-300">Antigravity 對話框</span>（附上您的照片或寫「用素材裡的檔名」）➔ 立即免費生成高畫質成品並自動備份到雲端「生成圖成品」。
             </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-neutral-900/70 border border-neutral-800">
-              <div class="space-y-0.5 min-w-0">
-                <div id="studioOutputFileName" class="text-white font-medium truncate"></div>
-                <div id="studioCloudBackupStatus" class="text-[11px] text-neutral-400"></div>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button onclick="downloadGeneratedImage()" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer">
-                  ⬇️ 下載成品圖
-                </button>
-                <button id="btnManualCloudBackup" onclick="backupGeneratedImageToCloud()" class="px-3.5 py-2 rounded-full bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs transition-colors cursor-pointer">
-                  ☁️ 備份至「生成圖成品」
-                </button>
-                <a href="https://drive.google.com/drive/folders/1zxSPxdqnZx5xJbkcsXEacAEni1jRKNg6" target="_blank" class="px-3.5 py-2 rounded-full border border-neutral-700 hover:border-neutral-500 text-neutral-300 hover:text-white text-xs transition-colors">
-                  開啟雲端資料夾 ↗
-                </a>
-              </div>
-            </div>
+          </div>
+          <div class="flex flex-wrap sm:flex-col gap-1.5 flex-shrink-0">
+            <a href="https://drive.google.com/drive/folders/1zxSPxdqnZx5xJbkcsXEacAEni1jRKNg6" target="_blank" class="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-emerald-300 text-[11px] text-center transition-colors whitespace-nowrap">
+              ☁️ 開啟「生成圖成品」↗
+            </a>
+            <a href="https://gemini.google.com/app" target="_blank" class="px-3 py-1.5 rounded-lg border border-neutral-700 hover:border-neutral-500 text-neutral-300 hover:text-white text-[11px] text-center transition-colors whitespace-nowrap">
+              🚀 開啟 Gemini 網頁版 ↗
+            </a>
           </div>
         </div>
 
@@ -473,15 +394,15 @@
 
       <!-- Studio Footer -->
       <div class="px-6 py-4 border-t border-neutral-900 bg-neutral-950/60 flex flex-wrap items-center justify-between gap-3">
-        <button onclick="closeStudio()" class="text-xs text-neutral-400 hover:text-white transition-colors">
+        <button onclick="closeStudio()" class="text-xs text-neutral-400 hover:text-white transition-colors cursor-pointer">
           關閉
         </button>
-        <div class="flex items-center gap-2.5">
-          <button onclick="copyAndCloseStudio()" class="px-4 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-200 font-medium text-xs transition-all cursor-pointer">
-            📋 複製提示詞
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="copyStudioResultPrompt()" class="px-4 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-200 font-medium text-xs transition-all cursor-pointer">
+            📋 僅複製 Prompt
           </button>
-          <button id="btnGenerateImageNow" onclick="generateImageInStudio()" class="px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs transition-all flex items-center gap-2 cursor-pointer">
-            ✨ 立即套用生成出圖
+          <button onclick="copyAntigravityTaskAndClose()" class="px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs transition-all flex items-center gap-2 cursor-pointer">
+            ✨ 一鍵複製「出圖＋備份生成圖成品」指令
           </button>
         </div>
       </div>
@@ -1339,114 +1260,16 @@
     }
 
     // Studio Modal Functions
-    // Studio State for Real Image Generation & Cloud Backup
+    // Studio State ($0 Zero-Cost Workflow)
     const STUDIO_DRIVE_FOLDER_ID = '1zxSPxdqnZx5xJbkcsXEacAEni1jRKNg6';
-    const STUDIO_DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1zxSPxdqnZx5xJbkcsXEacAEni1jRKNg6';
-    const STUDIO_KEY_STORAGE = 'ai_studio_gemini_key_v1';
-    const STUDIO_MODEL_STORAGE = 'ai_studio_model_v1';
-    const STUDIO_ASPECT_STORAGE = 'ai_studio_aspect_v1';
-    const STUDIO_SIZE_STORAGE = 'ai_studio_size_v1';
-    const STUDIO_WEBHOOK_STORAGE = 'ai_studio_drive_webhook_v1';
-    const STUDIO_TOKEN_STORAGE = 'ai_studio_drive_token_v1';
-
-    let studioRefDataUrl = '';
-    let studioLastOutput = null; // { base64, mimeType, fileName, dataUrl }
-    let studioIsGenerating = false;
-
-    function loadStudioSettings() {
-      try {
-        const key = localStorage.getItem(STUDIO_KEY_STORAGE) || '';
-        const model = localStorage.getItem(STUDIO_MODEL_STORAGE) || 'gemini-nano-banana-2.1';
-        const aspect = localStorage.getItem(STUDIO_ASPECT_STORAGE) || 'auto';
-        const size = localStorage.getItem(STUDIO_SIZE_STORAGE) || '1K';
-        const webhook = localStorage.getItem(STUDIO_WEBHOOK_STORAGE) || '';
-        const token = localStorage.getItem(STUDIO_TOKEN_STORAGE) || '';
-
-        const keyEl = document.getElementById('studioGeminiKey');
-        if (keyEl) keyEl.value = key;
-        const modelEl = document.getElementById('studioModelSelect');
-        if (modelEl) modelEl.value = model;
-        const aspectEl = document.getElementById('studioAspectSelect');
-        if (aspectEl) aspectEl.value = aspect;
-        const sizeEl = document.getElementById('studioSizeSelect');
-        if (sizeEl) sizeEl.value = size;
-        const whEl = document.getElementById('studioBackupWebhook');
-        if (whEl) whEl.value = webhook;
-        const tkEl = document.getElementById('studioBackupToken');
-        if (tkEl) tkEl.value = token;
-
-        updateApiStatusDot();
-      } catch (e) {}
-    }
-
-    function saveStudioSettings() {
-      try {
-        localStorage.setItem(STUDIO_KEY_STORAGE, (document.getElementById('studioGeminiKey')?.value || '').trim());
-        localStorage.setItem(STUDIO_MODEL_STORAGE, document.getElementById('studioModelSelect')?.value || 'gemini-nano-banana-2.1');
-        localStorage.setItem(STUDIO_ASPECT_STORAGE, document.getElementById('studioAspectSelect')?.value || 'auto');
-        localStorage.setItem(STUDIO_SIZE_STORAGE, document.getElementById('studioSizeSelect')?.value || '1K');
-        localStorage.setItem(STUDIO_WEBHOOK_STORAGE, (document.getElementById('studioBackupWebhook')?.value || '').trim());
-        localStorage.setItem(STUDIO_TOKEN_STORAGE, (document.getElementById('studioBackupToken')?.value || '').trim());
-        updateApiStatusDot();
-      } catch (e) {}
-    }
-
-    function updateApiStatusDot() {
-      const dot = document.getElementById('apiKeyStatusDot');
-      if (!dot) return;
-      const hasKey = !!((document.getElementById('studioGeminiKey')?.value || '').trim());
-      dot.className = hasKey ? 'w-1.5 h-1.5 rounded-full bg-emerald-400' : 'w-1.5 h-1.5 rounded-full bg-amber-400';
-    }
-
-    function toggleStudioSettings(forceShow) {
-      const panel = document.getElementById('studioSettingsPanel');
-      if (!panel) return;
-      if (forceShow === true) panel.classList.remove('hidden');
-      else if (forceShow === false) panel.classList.add('hidden');
-      else panel.classList.toggle('hidden');
-    }
-
-    function copyDriveBackupScript() {
-      const secret = (document.getElementById('studioBackupToken')?.value || '').trim();
-      const scriptCode = `function doPost(e) {
-  try {
-    var payload = JSON.parse(e.postData.contents);
-    var expectedToken = ${JSON.stringify(secret)};
-    if (expectedToken && payload.token !== expectedToken) {
-      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "Invalid token" }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-    var folder = DriveApp.getFolderById("${STUDIO_DRIVE_FOLDER_ID}");
-    var bytes = Utilities.base64Decode(payload.base64);
-    var mime = payload.mimeType || "image/png";
-    var name = payload.fileName || ("ai_generated_" + Date.now() + ".png");
-    var blob = Utilities.newBlob(bytes, mime, name);
-    var file = folder.createFile(blob);
-    return ContentService.createTextOutput(JSON.stringify({
-      ok: true,
-      fileId: file.getId(),
-      fileName: file.getName(),
-      fileUrl: file.getUrl()
-    })).setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}`;
-      navigator.clipboard.writeText(scriptCode).then(() => {
-        showToast('已複製「生成圖成品」雲端備份腳本！請貼到 script.new 部署成網頁應用程式');
-      });
-    }
+    let studioCurrentFileLabel = 'IMG_0055.JPG (京都水路閣自拍)';
 
     function openStudio() {
-      loadStudioSettings();
       initStudioRecipeSelect();
       loadStudioRecipe(studioItem);
       const previewEl = document.getElementById('studioPreview');
       if (previewEl && (!previewEl.getAttribute('src') || previewEl.getAttribute('src') === '')) {
-        const initThumb = (studioItem && studioItem.thumbs && studioItem.thumbs[0]) ? studioItem.thumbs[0] : B64_THUMBS.img01_01;
-        previewEl.src = initThumb;
-        studioRefDataUrl = initThumb;
+        previewEl.src = (studioItem && studioItem.thumbs && studioItem.thumbs[0]) ? studioItem.thumbs[0] : B64_THUMBS.img01_01;
       }
       document.getElementById('studioModal').classList.remove('hidden');
     }
@@ -1532,7 +1355,6 @@
       if (file) processStudioImageFile(file);
     }
 
-    // Client-Side Canvas Image Optimization (1280px crisp quality for Gemini generation)
     function processStudioImageFile(file) {
       if (!file.type.startsWith('image/')) {
         showToast('請上傳 JPG、PNG 或 WebP 圖片檔案');
@@ -1542,7 +1364,7 @@
       reader.onload = function(evt) {
         const img = new Image();
         img.onload = function() {
-          const maxDim = 1280;
+          const maxDim = 800;
           let w = img.width;
           let h = img.height;
           if (w > maxDim || h > maxDim) {
@@ -1561,13 +1383,12 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
 
-          const optimizedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
-          studioRefDataUrl = optimizedDataUrl;
-          document.getElementById('studioPreview').src = optimizedDataUrl;
+          document.getElementById('studioPreview').src = canvas.toDataURL('image/jpeg', 0.8);
+          studioCurrentFileLabel = file.name;
           document.getElementById('studioFileName').textContent = file.name;
-          document.getElementById('studioFileSize').textContent = `原圖 ${(file.size/1024).toFixed(1)} KB ➔ ${w}×${h} 高畫質就緒`;
-          document.getElementById('canvasCompressNotice').textContent = '已完成高畫質最佳化，可直接套用出圖';
-          showToast(`已載入相片：${file.name}`);
+          document.getElementById('studioFileSize').textContent = `原圖 ${(file.size/1024).toFixed(1)} KB · 本機預覽就緒`;
+          document.getElementById('canvasCompressNotice').textContent = '已完成本機輕量化預覽';
+          showToast(`已載入預覽：${file.name}`);
         };
         img.src = evt.target.result;
       };
@@ -1576,7 +1397,7 @@
 
     function setStudioPreset(thumb, label) {
       const src = B64_THUMBS[thumb] || thumb;
-      studioRefDataUrl = src;
+      studioCurrentFileLabel = label;
       document.getElementById('studioPreview').src = src;
       document.getElementById('studioFileName').textContent = label;
       document.getElementById('studioFileSize').textContent = '素材庫預設範例';
@@ -1592,252 +1413,27 @@
     function copyStudioResultPrompt() {
       const text = getStudioPromptValue();
       navigator.clipboard.writeText(text).then(() => {
-        showToast('專屬 Prompt 已複製！');
+        showToast('純 Prompt 已複製！可貼到 Gemini 網頁版或任意工具');
       });
     }
 
-    function copyAndCloseStudio() {
-      const text = getStudioPromptValue();
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('已複製！可貼至任意 AI 工具或對話框生成');
+    function copyAntigravityTaskAndClose() {
+      const promptText = getStudioPromptValue();
+      const aspectVal = document.getElementById('studioAspectSelect')?.value || 'auto';
+      const aspectFinal = aspectVal === 'auto' ? (studioItem?.aspect || '3:4') : aspectVal;
+      const title = studioItem ? studioItem.title : '自訂風格';
+      const taskText = `請幫我套用下方提示詞與我附上的參考照片（或雲端素材 ${studioCurrentFileLabel}）立即免費生成成品圖，生成完成後請給我下載並自動備份到我的 Google Drive「生成圖成品」資料夾（Folder ID：${STUDIO_DRIVE_FOLDER_ID}）：
+
+【風格配方】${title}
+【畫面比例】${aspectFinal}
+【參考照片】${studioCurrentFileLabel}
+【完整 Prompt】
+${promptText}`;
+
+      navigator.clipboard.writeText(taskText).then(() => {
+        showToast('已複製完整出圖＋備份指令！請貼回 Antigravity 對話框即可免費出圖');
         closeStudio();
       });
-    }
-
-    function extractImageFromInteractionResponse(data) {
-      if (!data) return null;
-      // 1. Standard Interactions API REST response: steps[].content[]
-      if (Array.isArray(data.steps)) {
-        for (let i = data.steps.length - 1; i >= 0; i--) {
-          const step = data.steps[i];
-          if (step && Array.isArray(step.content)) {
-            for (let j = step.content.length - 1; j >= 0; j--) {
-              const part = step.content[j];
-              if (part && part.type === 'image' && part.data) {
-                return { base64: part.data, mimeType: part.mime_type || 'image/png' };
-              }
-            }
-          }
-        }
-      }
-      // 2. Fallback: outputs[]
-      if (Array.isArray(data.outputs)) {
-        for (let i = data.outputs.length - 1; i >= 0; i--) {
-          const out = data.outputs[i];
-          if (out && out.type === 'image' && out.data) {
-            return { base64: out.data, mimeType: out.mime_type || 'image/png' };
-          }
-        }
-      }
-      // 3. Fallback: output_image
-      if (data.output_image && data.output_image.data) {
-        return { base64: data.output_image.data, mimeType: data.output_image.mime_type || 'image/png' };
-      }
-      return null;
-    }
-
-    async function generateImageInStudio() {
-      if (studioIsGenerating) return;
-      saveStudioSettings();
-
-      const apiKey = (document.getElementById('studioGeminiKey')?.value || '').trim();
-      if (!apiKey) {
-        toggleStudioSettings(true);
-        document.getElementById('studioGeminiKey')?.focus();
-        showToast('請先填入您的 Gemini API Key，即可立刻在此生成出圖！');
-        return;
-      }
-
-      const promptText = getStudioPromptValue();
-      if (!promptText) {
-        showToast('請先輸入或選擇提示詞');
-        return;
-      }
-
-      const model = document.getElementById('studioModelSelect')?.value || 'gemini-nano-banana-2.1';
-      let aspect = document.getElementById('studioAspectSelect')?.value || 'auto';
-      if (aspect === 'auto') {
-        const allowed = ['1:1','2:3','3:2','3:4','4:3','4:5','5:4','9:16','16:9'];
-        aspect = (studioItem && allowed.includes(studioItem.aspect)) ? studioItem.aspect : '3:4';
-      }
-      const imageSize = document.getElementById('studioSizeSelect')?.value || '1K';
-
-      const refUrl = studioRefDataUrl || document.getElementById('studioPreview')?.src || '';
-      const inputParts = [{ type: 'text', text: promptText }];
-      if (refUrl && refUrl.startsWith('data:image/')) {
-        const commaIdx = refUrl.indexOf(',');
-        const mimeMatch = refUrl.slice(0, commaIdx).match(/data:(image\/[^;]+);/);
-        const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-        const base64Data = refUrl.slice(commaIdx + 1);
-        inputParts.push({ type: 'image', mime_type: mimeType, data: base64Data });
-      }
-
-      // Show Output Section & Loading State
-      studioIsGenerating = true;
-      const btn = document.getElementById('btnGenerateImageNow');
-      if (btn) {
-        btn.disabled = true;
-        btn.classList.add('opacity-60', 'cursor-not-allowed');
-        btn.textContent = '⏳ 生成中...';
-      }
-      const outSec = document.getElementById('studioOutputSection');
-      const loadBox = document.getElementById('studioGenLoading');
-      const errBox = document.getElementById('studioGenError');
-      const resBox = document.getElementById('studioGenResultBox');
-      outSec.classList.remove('hidden');
-      loadBox.classList.remove('hidden');
-      errBox.classList.add('hidden');
-      resBox.classList.add('hidden');
-      document.getElementById('studioGenStatus').textContent = `使用模型：${model} (${aspect} · ${imageSize})`;
-      outSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-      let seconds = 0;
-      const timerEl = document.getElementById('studioGenTimer');
-      const timerId = setInterval(() => {
-        seconds++;
-        if (timerEl) timerEl.textContent = `已耗時 ${seconds} 秒（通常需要 10～30 秒）`;
-      }, 1000);
-
-      try {
-        const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey,
-            'Api-Revision': '2026-05-20'
-          },
-          body: JSON.stringify({
-            model: model,
-            input: inputParts,
-            response_format: {
-              type: 'image',
-              aspect_ratio: aspect,
-              image_size: imageSize
-            }
-          })
-        });
-
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          const msg = (data && data.error && (data.error.message || JSON.stringify(data.error))) || `HTTP ${resp.status}`;
-          throw new Error(msg);
-        }
-
-        const extracted = extractImageFromInteractionResponse(data);
-        if (!extracted) {
-          throw new Error('模型已完成回應，但未回傳圖片資料（可能觸發安全過濾或額度限制）。請嘗試調整描述或改選 Nano Banana 2.1。');
-        }
-
-        const ext = extracted.mimeType.includes('png') ? 'png' : 'jpg';
-        const now = new Date();
-        const pad = n => String(n).padStart(2, '0');
-        const stamp = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-        const safeTitle = (studioItem ? studioItem.title : 'AI成品').replace(/[\/:*?"<>|\s]+/g, '_').slice(0, 20);
-        const fileName = `AI成品_${safeTitle}_${stamp}.${ext}`;
-        const dataUrl = `data:${extracted.mimeType};base64,${extracted.base64}`;
-
-        studioLastOutput = {
-          base64: extracted.base64,
-          mimeType: extracted.mimeType,
-          fileName: fileName,
-          dataUrl: dataUrl
-        };
-
-        document.getElementById('studioGeneratedImg').src = dataUrl;
-        document.getElementById('studioOutputFileName').textContent = fileName;
-        loadBox.classList.add('hidden');
-        resBox.classList.remove('hidden');
-        document.getElementById('studioGenStatus').textContent = `✅ 生成完成（耗時 ${seconds} 秒）`;
-        showToast('生成完成！可立即下載成品圖');
-
-        // Auto-backup to Google Drive "生成圖成品" if Webhook is configured
-        const webhookUrl = (document.getElementById('studioBackupWebhook')?.value || '').trim();
-        if (webhookUrl) {
-          backupGeneratedImageToCloud();
-        } else {
-          document.getElementById('studioCloudBackupStatus').innerHTML =
-            `尚未設定自動備份 Webhook（可點右側「下載成品圖」或進 ⚙️ 設定貼上腳本即啟用自動備份至「生成圖成品」）`;
-        }
-      } catch (err) {
-        loadBox.classList.add('hidden');
-        errBox.classList.remove('hidden');
-        errBox.textContent = `生成失敗：${err.message || err}`;
-        document.getElementById('studioGenStatus').textContent = '❌ 生成失敗';
-      } finally {
-        clearInterval(timerId);
-        studioIsGenerating = false;
-        if (btn) {
-          btn.disabled = false;
-          btn.classList.remove('opacity-60', 'cursor-not-allowed');
-          btn.textContent = '✨ 立即套用生成出圖';
-        }
-      }
-    }
-
-    function downloadGeneratedImage() {
-      if (!studioLastOutput) {
-        showToast('目前沒有可下載的成品圖');
-        return;
-      }
-      try {
-        const bin = atob(studioLastOutput.base64);
-        const arr = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-        const blob = new Blob([arr], { type: studioLastOutput.mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = studioLastOutput.fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-        showToast(`已下載：${studioLastOutput.fileName}`);
-      } catch (e) {
-        const a = document.createElement('a');
-        a.href = studioLastOutput.dataUrl;
-        a.download = studioLastOutput.fileName;
-        a.click();
-      }
-    }
-
-    async function backupGeneratedImageToCloud() {
-      if (!studioLastOutput) {
-        showToast('請先生成圖片');
-        return;
-      }
-      const webhookUrl = (document.getElementById('studioBackupWebhook')?.value || '').trim();
-      const token = (document.getElementById('studioBackupToken')?.value || '').trim();
-      const statusEl = document.getElementById('studioCloudBackupStatus');
-      if (!webhookUrl) {
-        toggleStudioSettings(true);
-        showToast('請先在設定貼上 Google Apps Script 備份 Webhook 網址');
-        return;
-      }
-
-      statusEl.innerHTML = `<span class="text-amber-400">⏳ 正在自動備份至 Google Drive「生成圖成品」...</span>`;
-      try {
-        const resp = await fetch(webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            token: token,
-            folderId: STUDIO_DRIVE_FOLDER_ID,
-            fileName: studioLastOutput.fileName,
-            mimeType: studioLastOutput.mimeType,
-            base64: studioLastOutput.base64
-          })
-        });
-        const res = await resp.json().catch(() => ({}));
-        if (!resp.ok || !res.ok) {
-          throw new Error((res && res.error) || `HTTP ${resp.status}`);
-        }
-        statusEl.innerHTML = `<span class="text-emerald-400">✅ 已自動備份至雲端「生成圖成品」</span>` +
-          (res.fileUrl ? ` · <a href="${res.fileUrl}" target="_blank" class="underline text-indigo-400 hover:text-indigo-300">檢視雲端成品 ↗</a>` : '');
-        showToast('已成功備份至 Google Drive「生成圖成品」！');
-      } catch (err) {
-        statusEl.innerHTML = `<span class="text-rose-400">⚠️ 雲端自動備份失敗（${err.message || err}），請確認 Webhook 權限或先手動下載</span>`;
-      }
     }
 
     // Toast
