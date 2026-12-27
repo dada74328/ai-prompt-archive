@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity 可視化用量與系統隱藏限制警示中心</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script>
+    // Inject theme tokens ONLY when opened outside Antigravity (e.g. GitHub Pages / mobile browser)
+    (function() {
+      const existing = getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
+      if (!existing) {
+        const applyStandaloneTheme = (dark) => {
+          const r = document.documentElement.style;
+          if (dark) {
+            r.setProperty('--background', '#0b0f17');
+            r.setProperty('--card', '#131a26');
+            r.setProperty('--foreground', '#f1f5f9');
+            r.setProperty('--muted-foreground', '#94a3b8');
+            r.setProperty('--border', '#233044');
+            r.setProperty('--card-border', '#233044');
+            r.setProperty('--primary', '#38bdf8');
+            r.setProperty('--primary-foreground', '#082f49');
+            r.setProperty('--code-foreground', '#7dd3fc');
+            r.setProperty('--success', '#22c55e');
+            r.setProperty('--warning', '#f59e0b');
+            r.setProperty('--error', '#ef4444');
+            r.setProperty('--chart-1', '#38bdf8');
+            r.setProperty('--chart-2', '#a78bfa');
+            r.setProperty('--chart-3', '#34d399');
+            r.setProperty('--chart-4', '#fbbf24');
+            r.setProperty('--chart-5', '#f472b6');
+          } else {
+            r.setProperty('--background', '#f8fafc');
+            r.setProperty('--card', '#ffffff');
+            r.setProperty('--foreground', '#0f172a');
+            r.setProperty('--muted-foreground', '#64748b');
+            r.setProperty('--border', '#e2e8f0');
+            r.setProperty('--card-border', '#e2e8f0');
+            r.setProperty('--primary', '#0284c7');
+            r.setProperty('--primary-foreground', '#ffffff');
+            r.setProperty('--code-foreground', '#0369a1');
+            r.setProperty('--success', '#16a34a');
+            r.setProperty('--warning', '#d97706');
+            r.setProperty('--error', '#dc2626');
+            r.setProperty('--chart-1', '#0284c7');
+            r.setProperty('--chart-2', '#7c3aed');
+            r.setProperty('--chart-3', '#059669');
+            r.setProperty('--chart-4', '#d97706');
+            r.setProperty('--chart-5', '#db2777');
+          }
+        };
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        applyStandaloneTheme(mq.matches);
+        mq.addEventListener('change', e => applyStandaloneTheme(e.matches));
+      }
+    })();
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 m-0">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <!-- Top Header & One-Click Action Bar -->
+    <header class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)]">
+              <span id="globalDot" class="w-2 h-2 rounded-full"></span>
+              <span id="globalStatusText">狀態檢測中</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)]" style="color: var(--success)">
+              ✅ 已啟用 21:30 / 03:00 排程錯開保護
+            </span>
+            <span class="text-xs text-[var(--muted-foreground)] font-mono">
+              雲端真實掃描：2026-12-27 10:50 (TST)
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">
+            Antigravity 可視化用量與系統隱藏限制警示中心
+          </h1>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            自動連結 Google Drive 三大出圖庫（累計 52 張原圖 / 39.0 MB）、雙排程防撞車監控、GitHub API 與單檔上限預警
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="copyRefreshPromptBtn" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold transition hover:opacity-90 cursor-pointer"
+            style="background: var(--primary); color: var(--primary-foreground)">
+            ⚡ 一鍵複製「更新用量儀表板」指令
+          </button>
+          <button id="simAddOneBtn" type="button"
+            class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:opacity-85 transition cursor-pointer">
+            ➕ 剛生 1 張圖
+          </button>
+          <button id="toggleCalibrateBtn" type="button"
+            class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:opacity-85 transition cursor-pointer">
+            ⚙️ 配額基準校準
+          </button>
+          <a href="https://dada74328.github.io/ai-prompt-archive/" target="_blank" rel="noopener"
+            class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:opacity-85 transition">
+            🎨 前往 AI 提示詞總庫
+          </a>
+          <button id="clearSimBtn" type="button"
+            class="hidden px-2.5 py-2 rounded-lg text-xs text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] cursor-pointer">
+            ↺ 重置手動
+          </button>
+        </div>
+      </div>
+
+      <div id="copyFeedback" class="hidden p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs space-y-1">
+        <div class="font-semibold" style="color: var(--success)">✅ 已複製一鍵更新指令到剪貼簿！</div>
+        <div class="text-[var(--muted-foreground)]">
+          直接貼回 Antigravity 對話框送出（或直接說「更新用量儀表板」），系統會自動呼叫 <code class="text-[var(--code-foreground)]">quota-radar</code> 技能重掃雲端並同步更新 Google Drive 與 GitHub Pages！另外每天 21:30 與 03:00 排程結束後也會自動更新本頁。
+        </div>
+      </div>
+
+      <div id="calibrateDrawer" class="hidden pt-3 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <label class="space-y-1 block">
+          <span class="text-[var(--muted-foreground)]">5h 滾動生圖安全上限（實測 12 張基準）</span>
+          <input id="input5hCap" type="number" min="5" max="60" value="12"
+            class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] font-mono" />
+        </label>
+        <label class="space-y-1 block">
+          <span class="text-[var(--muted-foreground)]">24h 單日生圖建議上限</span>
+          <input id="input24hCap" type="number" min="10" max="150" value="32"
+            class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] font-mono" />
+        </label>
+        <label class="space-y-1 block">
+          <span class="text-[var(--muted-foreground)]">文字模型 5h 配額已用 %（對照 Settings &gt; Usage）</span>
+          <input id="inputModel5hPct" type="number" min="0" max="100" value="34"
+            class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] font-mono" />
+        </label>
+        <label class="space-y-1 block">
+          <span class="text-[var(--muted-foreground)]">文字模型 7d 每週已用 %（對照 Settings &gt; Usage）</span>
+          <input id="inputModel7dPct" type="number" min="0" max="100" value="41"
+            class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] font-mono" />
+        </label>
+      </div>
+    </header>
+
+    <!-- Section 1: 4 Primary Live KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span>現在生圖用量百分比 (5h視窗)</span>
+          <span id="kpi1Count" class="font-mono tabular-nums">-- / 12</span>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span id="kpi1Pct" class="text-3xl font-bold font-mono tabular-nums">--%</span>
+          <span id="kpi1DayPct" class="text-xs font-mono text-[var(--muted-foreground)]">24h: --/--</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full overflow-hidden border border-[var(--border)] bg-[var(--background)]">
+          <div id="kpi1Bar" class="h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          官方規範：<span class="font-medium text-[var(--foreground)]">生圖為獨立滾動額度</span>，觸頂時無法以 AI Credits 超額抵扣。
+        </p>
+      </div>
+
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span>5h 用量歸零即時倒數</span>
+          <span id="kpi2TargetTime" class="font-mono tabular-nums">--:--:--</span>
+        </div>
+        <div id="kpi2Timer" class="text-3xl font-bold font-mono tabular-nums tracking-tight">--:--:--</div>
+        <div class="text-xs space-y-1">
+          <div id="kpi2NextRelease" class="text-[var(--muted-foreground)] truncate">首張釋放：計算中...</div>
+          <div id="kpi2DayRelease" class="text-[var(--muted-foreground)] truncate">24h 釋放：計算中...</div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span>現在還能安全生成幾張圖</span>
+          <span id="kpi3Tag" class="px-1.5 py-0.5 rounded text-xs font-medium border border-[var(--border)]">即時推算</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="kpi3Remain" class="text-3xl font-bold font-mono tabular-nums">--</span>
+          <span class="text-xs text-[var(--muted-foreground)]">張 (當前 5h 安全餘裕)</span>
+        </div>
+        <div class="pt-1 border-t border-[var(--border)] text-xs space-y-1">
+          <div class="flex justify-between">
+            <span class="text-[var(--muted-foreground)]">24h 單日安全餘裕：</span>
+            <span id="kpi3DayRemain" class="font-mono font-semibold">-- 張</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[var(--muted-foreground)]">已排程時段：</span>
+            <span class="font-mono">21:30 (3~4張) · 03:00 (~11張)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span>Gemini 模型推理配額 (校準值)</span>
+          <span class="font-mono">Neon / Helium</span>
+        </div>
+        <div class="space-y-2 pt-0.5">
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span>5 小時滾動視窗</span>
+              <span id="kpi4Model5hText" class="font-mono font-semibold">34% 已用</span>
+            </div>
+            <div class="w-full h-2 rounded-full overflow-hidden border border-[var(--border)] bg-[var(--background)]">
+              <div id="kpi4Model5hBar" class="h-full rounded-full" style="width: 34%; background: var(--chart-1)"></div>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span>7 天每週總配額</span>
+              <span id="kpi4Model7dText" class="font-mono font-semibold">41% 已用</span>
+            </div>
+            <div class="w-full h-2 rounded-full overflow-hidden border border-[var(--border)] bg-[var(--background)]">
+              <div id="kpi4Model7dBar" class="h-full rounded-full" style="width: 41%; background: var(--chart-2)"></div>
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          💡 開啟 <code class="text-[var(--code-foreground)]">Chat Layout &gt; Context and quota indicator</code> 可在發送鈕旁看官方即時圓環。
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2: Hidden System Limit Charts (Row 1) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Chart 1: 24h Cron 5-Hour Rolling Window Heatmap -->
+      <div class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-xs font-semibold border border-[var(--border)]" style="color: var(--success)">隱藏限制 ① · 已自動優化完成</span>
+              <h2 class="text-sm font-bold">24h 排程「5 小時滾動視窗」負載分布圖</h2>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              已將小遊戲排程由 <span class="font-mono">23:00</span> 移至 <span class="font-mono font-semibold text-[var(--foreground)]">21:30</span>（與 <span class="font-mono font-semibold text-[var(--foreground)]">03:00</span> 拉開 5.5 小時 &gt; 5h 重置窗），徹底消除雙排程疊加爆額度！
+            </p>
+          </div>
+          <button id="toggleSchedulePlanBtn" type="button"
+            class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:opacity-85 cursor-pointer shrink-0">
+            🔍 對比修改前撞車狀況 (23:00 + 03:00)
+          </button>
+        </div>
+
+        <div id="collisionChartWrap" class="w-full overflow-x-auto pt-1"></div>
+
+        <div id="collisionSummary" class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex flex-wrap items-center justify-between gap-2"></div>
+      </div>
+
+      <!-- Chart 2: Master HTML Base64 Size Limit Projection -->
+      <div class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+        <div class="space-y-0.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-xs font-semibold border border-[var(--border)]" style="color: var(--warning)">隱藏限制 ② · 單檔爆倉預警</span>
+            <h2 class="text-sm font-bold">總庫 HTML (Base64 內嵌縮圖) 單檔體積上限預測</h2>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            實測 <code class="text-[var(--code-foreground)]">ai_prompt_visualizer.html</code> 目前為 <span class="font-mono font-semibold text-[var(--foreground)]">1.56 MB</span>（日增約 <span class="font-mono">0.62 MB</span>）。超過 <span class="font-mono">25 MB</span> 手機開啟易閃退，超過 <span class="font-mono">~50 MB</span> GitHub Contents API (<code class="text-[var(--code-foreground)]">PUT index.html</code>) 將拒絕同步！
+          </p>
+        </div>
+
+        <div id="htmlSizeChartWrap" class="w-full overflow-x-auto pt-1"></div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">目前實際大小</div>
+            <div class="font-mono font-bold text-sm">1.56 MB <span class="text-xs font-normal">(6.2%)</span></div>
+          </div>
+          <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">25MB 手機警戒倒數</div>
+            <div class="font-mono font-bold text-sm" style="color: var(--warning)">約 38 天</div>
+          </div>
+          <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">50MB API 硬上限</div>
+            <div class="font-mono font-bold text-sm" style="color: var(--error)">約 78 天 <span class="text-xs font-normal">(需分片)</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Real Drive Batches + Cloud & API Quotas -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-xs font-semibold border border-[var(--border)]" style="color: var(--chart-1)">真實雲端紀錄</span>
+              <h2 class="text-sm font-bold">Google Drive 最新實際出圖批次與滾動釋放追蹤（累計 52 張）</h2>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              自動掃描「每日提示詞」、「小遊戲圖」與「生成圖成品」資料夾之毫秒級建立時間，動態標示每批額度釋放倒數
+            </p>
+          </div>
+        </div>
+
+        <div id="batchTimelineList" class="space-y-2"></div>
+      </div>
+
+      <div class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-xs font-semibold border border-[var(--border)]" style="color: var(--chart-2)">隱藏限制 ③ &amp; ④</span>
+            <h2 class="text-sm font-bold">雲端空間與 GitHub API 速率限制</h2>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">來自 <code class="text-[var(--code-foreground)]">gdrive quota</code> 與 <code class="text-[var(--code-foreground)]">gh api rate_limit</code> 真實數據</p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs">
+          <div class="flex justify-between font-medium">
+            <span>☁️ Google Drive 總儲存空間</span>
+            <span class="font-mono">544.8 / 5120.0 GB (10.64%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden border border-[var(--border)] bg-[var(--card)]">
+            <div class="h-full rounded-full" style="width: 10.64%; background: var(--chart-2)"></div>
+          </div>
+          <div class="flex justify-between text-[var(--muted-foreground)]">
+            <span>垃圾桶：464.1 MB</span>
+            <span>AI 生圖庫：52 張 (39.0 MB)</span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs">
+          <div class="flex justify-between font-medium">
+            <span>🔍 GitHub Search API (最易觸頂!)</span>
+            <span class="font-mono" style="color: var(--warning)">30 / 30 次/分</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden border border-[var(--border)] bg-[var(--card)]">
+            <div class="h-full rounded-full" style="width: 100.0%; background: var(--success)"></div>
+          </div>
+          <div class="text-[var(--muted-foreground)]">
+            每分鐘僅 30 次上限（每 60 秒重置；每日排程搜尋開源 Prompt 庫已加入精準檢索保護）
+          </div>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs">
+          <div class="flex justify-between font-medium">
+            <span>🐙 GitHub Core / GraphQL API</span>
+            <span class="font-mono">4991 / 5000 次/時</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden border border-[var(--border)] bg-[var(--card)]">
+            <div class="h-full rounded-full" style="width: 99.8%; background: var(--chart-1)"></div>
+          </div>
+          <div class="flex justify-between text-[var(--muted-foreground)]">
+            <span>Pages 站點容量：1.95 MB / 1,024 MB</span>
+            <span class="font-mono">0.19%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Hidden System Guardrails Matrix -->
+    <section class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded text-xs font-semibold border border-[var(--border)]" style="color: var(--chart-3)">隱藏限制 ⑤ &amp; ⑥</span>
+          <h2 class="text-sm font-bold">系統嚴格執行的 6 項底層硬限制安全矩陣</h2>
+        </div>
+        <span class="text-xs text-[var(--muted-foreground)]">設計自動化任務與提示詞工作台時的安全邊界</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="flex justify-between font-semibold">
+            <span>🖼️ 單次生圖參考圖數量上限</span>
+            <span class="font-mono" style="color: var(--warning)">最多 3 張 / 次</span>
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            <code class="text-[var(--code-foreground)]">generate_image</code> 的 <code class="text-[var(--code-foreground)]">ImagePaths</code> 硬上限為 3 張；傳入第 4 張會直接報錯拒絕執行。
+          </p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="flex justify-between font-semibold">
+            <span>⏰ 自動排程 (Triggers) 頻率與期限</span>
+            <span class="font-mono" style="color: var(--success)">2 組運作中 (≥15分)</span>
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            目前啟用 <span class="font-mono text-[var(--foreground)]">21:30 小遊戲</span> 與 <span class="font-mono text-[var(--foreground)]">03:00 提示詞</span>。Cron 最小間隔硬限制 15 分鐘；單次預約最遠 20 天內。
+          </p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="flex justify-between font-semibold">
+            <span>🧠 單一對話 Context Window 壓縮</span>
+            <span class="font-mono" style="color: var(--chart-1)">開新對話最省額度</span>
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            同一對話連續讀圖與多輪對話會累加上下文 Token 加倍消耗 5h 模型配額（您的兩組排程均已設為 <code class="text-[var(--code-foreground)]">new</code> 獨立對話 ✅）。
+          </p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="flex justify-between font-semibold">
+            <span>🤖 Swarm 多代理同時併發上限</span>
+            <span class="font-mono" style="color: var(--chart-3)">最多 20 Workers</span>
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            同時存活的子代理上限 20 個（待機未關閉也計入名額），多代理並行會成倍加速消耗同一個 5h 配額池。
+          </p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="flex justify-between font-semibold">
+            <span>📎 遠端專案上傳與檢視檔案上限</span>
+            <span class="font-mono" style="color: var(--chart-4)">上傳 8 MiB / 檢視 100 MB</span>
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            對話附件上傳上限 8 MiB；<code class="text-[var(--code-foreground)]">view_file</code> 二進位檔上限 100 MB、文字單次最多讀取 800 行或 46 KB。
+          </p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="flex justify-between font-semibold">
+            <span>⏱️ 單次終端機指令執行超時</span>
+            <span class="font-mono" style="color: var(--chart-5)">預設 600 秒 (10 分鐘)</span>
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            批次轉檔、大量下載上傳若單一指令超過 10 分鐘會被強制中止，長任務須分批執行。
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BATCHES = [{"id": "game_13x0NAOLxIExE1xBQQSYzIVYBI7jgZq2O_1", "label": "小遊戲圖 · 2026-12-26_日系賽璐璐動漫手遊風 (7 張)", "source": "21:30 排程/續跑", "note": "產出：char03, char04, char05, bg03 等 7 張", "latest": "2026-12-27T01:41:52.630Z", "times": ["2026-12-27T01:41:52.630Z", "2026-12-27T01:40:57.190Z", "2026-12-27T01:40:53.977Z", "2026-12-27T01:39:50.535Z", "2026-12-27T01:39:48.776Z", "2026-12-27T01:39:47.290Z", "2026-12-27T01:39:45.822Z"]}, {"id": "prompt_2026-12-27", "label": "每日提示詞 · 2026-12-27 (11 張)", "source": "03:00 排程", "note": "資料夾 2026-12-27 實測示範圖與影片首幀", "latest": "2026-12-26T19:20:16.453Z", "times": ["2026-12-26T19:20:16.453Z", "2026-12-26T19:20:13.729Z", "2026-12-26T19:20:11.028Z", "2026-12-26T19:20:08.432Z", "2026-12-26T19:20:05.701Z", "2026-12-26T19:20:02.859Z", "2026-12-26T19:19:49.717Z", "2026-12-26T19:19:46.990Z", "2026-12-26T19:19:44.216Z", "2026-12-26T19:19:41.470Z", "2026-12-26T19:19:38.649Z"]}, {"id": "game_13x0NAOLxIExE1xBQQSYzIVYBI7jgZq2O_0", "label": "小遊戲圖 · 2026-12-26_日系賽璐璐動漫手遊風 (2 張)", "source": "21:30 排程/續跑", "note": "產出：char01, char02", "latest": "2026-12-26T15:07:10.191Z", "times": ["2026-12-26T15:07:10.191Z", "2026-12-26T15:07:08.883Z"]}, {"id": "game_1-qAy-H9tKwjF6L5OfBsX8AcIOCa0uHx__0", "label": "小遊戲圖 · 2026-12-26_奇幻像素RPG風 (10 張)", "source": "21:30 排程/續跑", "note": "產出：char01, char02, char03, char04 等 10 張", "latest": "2026-12-26T12:26:00.717Z", "times": ["2026-12-26T12:26:00.717Z", "2026-12-26T12:25:59.427Z", "2026-12-26T12:25:58.068Z", "2026-12-26T12:25:56.876Z", "2026-12-26T12:25:55.599Z", "2026-12-26T12:25:54.337Z", "2026-12-26T12:25:53.022Z", "2026-12-26T12:25:51.724Z", "2026-12-26T12:25:50.461Z", "2026-12-26T12:25:49.140Z"]}, {"id": "prompt_2026-12-26", "label": "每日提示詞 · 2026-12-26 (11 張)", "source": "03:00 排程", "note": "資料夾 2026-12-26 實測示範圖與影片首幀", "latest": "2026-12-25T19:14:18.882Z", "times": ["2026-12-25T19:14:18.882Z", "2026-12-25T19:14:17.655Z", "2026-12-25T19:14:16.297Z", "2026-12-25T19:14:14.970Z", "2026-12-25T19:14:13.664Z", "2026-12-25T19:14:12.255Z", "2026-12-25T19:14:11.007Z", "2026-12-25T19:14:09.734Z", "2026-12-25T19:14:08.436Z", "2026-12-25T19:14:07.123Z", "2026-12-25T19:14:05.828Z"]}, {"id": "prompt_2026-12-25", "label": "每日提示詞 · 2026-12-25 (11 張)", "source": "03:00 排程", "note": "資料夾 2026-12-25 實測示範圖與影片首幀", "latest": "2026-12-24T19:08:41.287Z", "times": ["2026-12-24T19:08:41.287Z", "2026-12-24T19:08:39.989Z", "2026-12-24T19:08:38.809Z", "2026-12-24T19:08:37.539Z", "2026-12-24T19:08:36.364Z", "2026-12-24T19:08:35.139Z", "2026-12-24T19:08:33.871Z", "2026-12-24T19:08:32.647Z", "2026-12-24T19:08:31.204Z", "2026-12-24T19:08:29.821Z", "2026-12-24T19:08:28.650Z"]}];
+    const BASE_TS = ["2026-12-27T01:41:52.630Z", "2026-12-27T01:40:57.190Z", "2026-12-27T01:40:53.977Z", "2026-12-27T01:39:50.535Z", "2026-12-27T01:39:48.776Z", "2026-12-27T01:39:47.290Z", "2026-12-27T01:39:45.822Z", "2026-12-26T19:20:16.453Z", "2026-12-26T19:20:13.729Z", "2026-12-26T19:20:11.028Z", "2026-12-26T19:20:08.432Z", "2026-12-26T19:20:05.701Z", "2026-12-26T19:20:02.859Z", "2026-12-26T19:19:49.717Z", "2026-12-26T19:19:46.990Z", "2026-12-26T19:19:44.216Z", "2026-12-26T19:19:41.470Z", "2026-12-26T19:19:38.649Z", "2026-12-26T15:07:10.191Z", "2026-12-26T15:07:08.883Z", "2026-12-26T12:26:00.717Z", "2026-12-26T12:25:59.427Z", "2026-12-26T12:25:58.068Z", "2026-12-26T12:25:56.876Z", "2026-12-26T12:25:55.599Z", "2026-12-26T12:25:54.337Z", "2026-12-26T12:25:53.022Z", "2026-12-26T12:25:51.724Z", "2026-12-26T12:25:50.461Z", "2026-12-26T12:25:49.140Z", "2026-12-25T19:14:18.882Z", "2026-12-25T19:14:17.655Z", "2026-12-25T19:14:16.297Z", "2026-12-25T19:14:14.970Z", "2026-12-25T19:14:13.664Z", "2026-12-25T19:14:12.255Z", "2026-12-25T19:14:11.007Z", "2026-12-25T19:14:09.734Z", "2026-12-25T19:14:08.436Z", "2026-12-25T19:14:07.123Z", "2026-12-25T19:14:05.828Z", "2026-12-24T19:08:41.287Z", "2026-12-24T19:08:39.989Z", "2026-12-24T19:08:38.809Z", "2026-12-24T19:08:37.539Z", "2026-12-24T19:08:36.364Z", "2026-12-24T19:08:35.139Z", "2026-12-24T19:08:33.871Z", "2026-12-24T19:08:32.647Z", "2026-12-24T19:08:31.204Z", "2026-12-24T19:08:29.821Z", "2026-12-24T19:08:28.650Z"].map(t => new Date(t).getTime());
+    const MASTER_MB = 1.56;
+    const DAYS_ELAPSED = 2.5;
+    const DAILY_MB_RATE = 0.62;
+
+    const FIVE_H = 5 * 3600 * 1000;
+    const DAY_MS = 24 * 3600 * 1000;
+    const KEY_EXTRA = "agy_quota_extra_imgs_v1";
+    const KEY_CFG = "agy_quota_cfg_v1";
+
+    function getExtra() {
+      try { return JSON.parse(localStorage.getItem(KEY_EXTRA) || "[]"); } catch (e) { return []; }
+    }
+    function setExtra(arr) {
+      try { localStorage.setItem(KEY_EXTRA, JSON.stringify(arr)); } catch (e) {}
+    }
+    function getCfg() {
+      try {
+        return Object.assign({ cap5h: 12, cap24h: 32, m5h: 34, m7d: 41 }, JSON.parse(localStorage.getItem(KEY_CFG) || "{}"));
+      } catch (e) {
+        return { cap5h: 12, cap24h: 32, m5h: 34, m7d: 41 };
+      }
+    }
+    function setCfg(cfg) {
+      try { localStorage.setItem(KEY_CFG, JSON.stringify(cfg)); } catch (e) {}
+    }
+
+    let extraTs = getExtra();
+    let cfg = getCfg();
+    let showOldCollisionView = false; // Default shows NEW active staggered 21:30 + 03:00!
+
+    const input5hCap = document.getElementById("input5hCap");
+    const input24hCap = document.getElementById("input24hCap");
+    const inputModel5hPct = document.getElementById("inputModel5hPct");
+    const inputModel7dPct = document.getElementById("inputModel7dPct");
+
+    input5hCap.value = cfg.cap5h;
+    input24hCap.value = cfg.cap24h;
+    inputModel5hPct.value = cfg.m5h;
+    inputModel7dPct.value = cfg.m7d;
+
+    [input5hCap, input24hCap, inputModel5hPct, inputModel7dPct].forEach(el => {
+      el.addEventListener("input", () => {
+        cfg = {
+          cap5h: Math.max(1, parseInt(input5hCap.value, 10) || 12),
+          cap24h: Math.max(5, parseInt(input24hCap.value, 10) || 32),
+          m5h: Math.min(100, Math.max(0, parseInt(inputModel5hPct.value, 10) || 0)),
+          m7d: Math.min(100, Math.max(0, parseInt(inputModel7dPct.value, 10) || 0))
+        };
+        setCfg(cfg);
+        updateAll();
+        drawCollisionChart();
+      });
+    });
+
+    document.getElementById("toggleCalibrateBtn").addEventListener("click", () => {
+      document.getElementById("calibrateDrawer").classList.toggle("hidden");
+    });
+    document.getElementById("simAddOneBtn").addEventListener("click", () => {
+      extraTs.push(Date.now());
+      setExtra(extraTs);
+      updateAll();
+    });
+    document.getElementById("clearSimBtn").addEventListener("click", () => {
+      extraTs = [];
+      setExtra(extraTs);
+      updateAll();
+    });
+
+    document.getElementById("copyRefreshPromptBtn").addEventListener("click", async () => {
+      const cmd = "請使用 quota-radar 技能幫我一鍵掃描並更新可視化用量警示儀表板（同步更新 Google Drive 與 GitHub Pages quota.html），並回報最新 5h/24h 用量百分比、歸零倒數與剩餘安全生圖張數！";
+      try {
+        await navigator.clipboard.writeText(cmd);
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = cmd;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      const fb = document.getElementById("copyFeedback");
+      fb.classList.remove("hidden");
+      setTimeout(() => fb.classList.add("hidden"), 7000);
+    });
+
+    document.getElementById("toggleSchedulePlanBtn").addEventListener("click", (e) => {
+      showOldCollisionView = !showOldCollisionView;
+      e.currentTarget.textContent = showOldCollisionView
+        ? "✅ 切回目前生效中排程 (21:30 + 03:00)"
+        : "🔍 對比修改前撞車狀況 (23:00 + 03:00)";
+      drawCollisionChart();
+    });
+
+    function fmtHMS(ms) {
+      if (ms <= 0) return "00:00:00";
+      const s = Math.ceil(ms / 1000);
+      const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+    function fmtClock(ts) {
+      return new Intl.DateTimeFormat("zh-TW", {
+        timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      }).format(new Date(ts));
+    }
+    function fmtDateTime(ts) {
+      return new Intl.DateTimeFormat("zh-TW", {
+        timeZone: "Asia/Taipei", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false
+      }).format(new Date(ts));
+    }
+
+    function updateAll() {
+      const now = Date.now();
+      const all = BASE_TS.concat(extraTs).sort((a, b) => a - b);
+      const in5h = all.filter(t => now - t < FIVE_H && t <= now + 60000);
+      const in24h = all.filter(t => now - t < DAY_MS && t <= now + 60000);
+
+      const used5h = in5h.length;
+      const used24h = in24h.length;
+      const pct5h = Math.min(100, Math.round((used5h / cfg.cap5h) * 100));
+      const rem5h = Math.max(0, cfg.cap5h - used5h);
+      const rem24h = Math.max(0, cfg.cap24h - used24h);
+      const safeNow = Math.min(rem5h, rem24h);
+
+      let statusColor = "var(--success)";
+      let statusLabel = "綠燈安全 · 額度充裕";
+      if (pct5h >= 85 || safeNow <= 1) {
+        statusColor = "var(--error)";
+        statusLabel = "紅燈警戒 · 接近滾動上限";
+      } else if (pct5h >= 55 || safeNow <= 4) {
+        statusColor = "var(--warning)";
+        statusLabel = "黃燈注意 · 建議預留排程額度";
+      }
+
+      document.getElementById("globalDot").style.background = statusColor;
+      document.getElementById("globalStatusText").textContent = statusLabel;
+      document.getElementById("globalStatusText").style.color = statusColor;
+
+      document.getElementById("kpi1Count").textContent = `${used5h} / ${cfg.cap5h} 張`;
+      document.getElementById("kpi1Pct").textContent = `${pct5h}%`;
+      document.getElementById("kpi1Pct").style.color = statusColor;
+      document.getElementById("kpi1DayPct").textContent = `24h: ${used24h}/${cfg.cap24h} 張`;
+      document.getElementById("kpi1Bar").style.width = `${pct5h}%`;
+      document.getElementById("kpi1Bar").style.background = statusColor;
+
+      if (in5h.length === 0) {
+        document.getElementById("kpi2Timer").textContent = "00:00:00";
+        document.getElementById("kpi2TargetTime").textContent = "已歸零";
+        document.getElementById("kpi2NextRelease").textContent = "目前 5h 視窗內無消耗 (0%)";
+      } else {
+        const firstFree = in5h[0] + FIVE_H;
+        const allFree = in5h[in5h.length - 1] + FIVE_H;
+        document.getElementById("kpi2Timer").textContent = fmtHMS(allFree - now);
+        document.getElementById("kpi2TargetTime").textContent = `${fmtClock(allFree)} 歸零`;
+        document.getElementById("kpi2NextRelease").textContent =
+          `首張額度釋放：${fmtHMS(firstFree - now)} (${fmtClock(firstFree)})`;
+      }
+
+      if (in24h.length > 0) {
+        const first24Free = in24h[0] + DAY_MS;
+        document.getElementById("kpi2DayRelease").textContent =
+          `最早一批退出 24h：${fmtDateTime(first24Free)} (${fmtHMS(first24Free - now)})`;
+      } else {
+        document.getElementById("kpi2DayRelease").textContent = "過去 24h 無出圖紀錄";
+      }
+
+      document.getElementById("kpi3Remain").textContent = String(safeNow);
+      document.getElementById("kpi3Remain").style.color = statusColor;
+      document.getElementById("kpi3DayRemain").textContent = `${rem24h} 張`;
+      document.getElementById("kpi3Tag").textContent = safeNow >= 5 ? "可安心出圖" : (safeNow >= 2 ? "建議少量出圖" : "建議等待冷卻");
+      document.getElementById("kpi3Tag").style.color = statusColor;
+
+      document.getElementById("kpi4Model5hText").textContent = `${cfg.m5h}% 已用`;
+      document.getElementById("kpi4Model5hBar").style.width = `${cfg.m5h}%`;
+      document.getElementById("kpi4Model5hBar").style.background = cfg.m5h >= 85 ? "var(--error)" : (cfg.m5h >= 60 ? "var(--warning)" : "var(--chart-1)");
+      document.getElementById("kpi4Model7dText").textContent = `${cfg.m7d}% 已用`;
+      document.getElementById("kpi4Model7dBar").style.width = `${cfg.m7d}%`;
+      document.getElementById("kpi4Model7dBar").style.background = cfg.m7d >= 85 ? "var(--error)" : (cfg.m7d >= 60 ? "var(--warning)" : "var(--chart-2)");
+
+      const clearBtn = document.getElementById("clearSimBtn");
+      if (extraTs.length > 0) {
+        clearBtn.classList.remove("hidden");
+        clearBtn.textContent = `↺ 清除手動 (+${extraTs.length})`;
+      } else {
+        clearBtn.classList.add("hidden");
+      }
+
+      renderBatchList(now);
+    }
+
+    function renderBatchList(now) {
+      const container = document.getElementById("batchTimelineList");
+      const rows = [];
+
+      if (extraTs.length > 0) {
+        const latest = extraTs[extraTs.length - 1];
+        const activeCount = extraTs.filter(t => now - t < FIVE_H).length;
+        rows.push(`
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="space-y-0.5">
+              <div class="font-semibold">手動模擬新增批次 (${extraTs.length} 張)</div>
+              <div class="text-[var(--muted-foreground)]">最後記錄於 ${fmtClock(latest)}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded font-mono" style="color: var(--warning)">5h計入中 (${activeCount}張) · ${fmtHMS(latest + FIVE_H - now)}後釋放</span>
+          </div>
+        `);
+      }
+
+      BATCHES.forEach(b => {
+        const tsArr = b.times.map(t => new Date(t).getTime()).sort((a, c) => a - c);
+        if (!tsArr.length) return;
+        const start = tsArr[0];
+        const end = tsArr[tsArr.length - 1];
+        const in5 = tsArr.filter(t => now - t < FIVE_H).length;
+        const in24 = tsArr.filter(t => now - t < DAY_MS).length;
+
+        let badgeHtml = "";
+        if (in5 > 0) {
+          badgeHtml = `<span class="px-2 py-0.5 rounded border border-[var(--border)] font-mono font-semibold" style="color: var(--warning)">🔥 5h視窗計入中 (${in5}張) · ${fmtHMS(end + FIVE_H - now)}後歸零</span>`;
+        } else if (in24 > 0) {
+          badgeHtml = `<span class="px-2 py-0.5 rounded border border-[var(--border)] font-mono text-[var(--muted-foreground)]">✅ 5h已釋放 · 24h計入中 (${fmtClock(end + DAY_MS)}退出)</span>`;
+        } else {
+          badgeHtml = `<span class="px-2 py-0.5 rounded border border-[var(--border)] font-mono text-[var(--muted-foreground)] opacity-75">已完全過期釋放</span>`;
+        }
+
+        rows.push(`
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-1.5 py-0.2 rounded border border-[var(--border)] text-[var(--muted-foreground)]">${b.source}</span>
+                <span class="font-semibold">${b.label}</span>
+              </div>
+              <div class="text-[var(--muted-foreground)] truncate">${fmtDateTime(start)} · ${b.note}</div>
+            </div>
+            <div class="shrink-0">${badgeHtml}</div>
+          </div>
+        `);
+      });
+
+      container.innerHTML = rows.join("");
+    }
+
+    function drawCollisionChart() {
+      const cap = cfg.cap5h || 12;
+      const hours = Array.from({ length: 24 }, (_, i) => i);
+      const gameHour = showOldCollisionView ? 23 : 21;
+      const promptHour = 3;
+
+      const loads = hours.map(h => {
+        let total = 0;
+        const distGame = (h - gameHour + 24) % 24;
+        const distPrompt = (h - promptHour + 24) % 24;
+        if (distGame >= 0 && distGame < 5) total += 4;
+        if (distPrompt >= 0 && distPrompt < 5) total += 11;
+        return total;
+      });
+
+      const maxY = Math.max(16, cap + 4);
+      const W = 520, H = 190, padL = 36, padR = 14, padT = 18, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const barW = (plotW / 24) - 3;
+      const capY = padT + plotH * (1 - cap / maxY);
+
+      let barsSvg = "";
+      loads.forEach((val, h) => {
+        const x = padL + h * (plotW / 24) + 1.5;
+        const bh = Math.max(3, (val / maxY) * plotH);
+        const y = padT + plotH - bh;
+        let fill = "var(--chart-1)";
+        if (val > cap) fill = "var(--error)";
+        else if (val >= cap * 0.85) fill = "var(--warning)";
+        else if (val === 0) fill = "var(--border)";
+
+        barsSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2.5" fill="${fill}" />`;
+        if (val > 0 && (h === promptHour || h === gameHour)) {
+          barsSvg += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="12" fill="var(--foreground)" font-family="monospace">${val}</text>`;
+        }
+        if (h % 3 === 0) {
+          barsSvg += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-family="monospace">${String(h).padStart(2, "0")}時</text>`;
+        }
+      });
+
+      const svg = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto min-w-[360px]">
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1" />
+          <line x1="${padL}" y1="${capY.toFixed(1)}" x2="${W - padR}" y2="${capY.toFixed(1)}" stroke="var(--error)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <text x="${padL - 4}" y="${(capY + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--error)" font-family="monospace">${cap}</text>
+          <text x="${W - padR}" y="${(capY - 5).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--error)">5h上限 (${cap}張)</text>
+          ${barsSvg}
+        </svg>
+      `;
+      document.getElementById("collisionChartWrap").innerHTML = svg;
+
+      const summary = document.getElementById("collisionSummary");
+      if (!showOldCollisionView) {
+        summary.innerHTML = `<span style="color: var(--success)">🟢 目前生效中（21:30 小遊戲 + 03:00 提示詞）：間隔 5.5 小時 &gt; 5h 視窗，單視窗峰值降至 <strong class="font-mono">11 張 (${Math.round(11/cap*100)}%)</strong>，零重疊撞車！</span>`;
+      } else {
+        summary.innerHTML = `<span style="color: var(--error)">🔴 修改前舊排程（23:00 + 03:00）：03:00 時段兩批疊加高達 <strong class="font-mono">15 張 (${Math.round(15/cap*100)}%)</strong>，超過 5h 安全線！</span>`;
+      }
+    }
+
+    function drawHtmlSizeChart() {
+      const W = 520, H = 190, padL = 42, padR = 16, padT = 18, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxDays = 95;
+      const maxMB = 55;
+
+      const xOf = d => padL + (d / maxDays) * plotW;
+      const yOf = mb => padT + plotH * (1 - mb / maxMB);
+
+      let pts = [];
+      for (let d = 0; d <= maxDays; d += 5) {
+        const mb = d <= DAYS_ELAPSED
+          ? (MASTER_MB * (d / Math.max(1, DAYS_ELAPSED)))
+          : (MASTER_MB + (d - DAYS_ELAPSED) * DAILY_MB_RATE);
+        pts.push(`${xOf(d).toFixed(1)},${yOf(Math.min(maxMB, mb)).toFixed(1)}`);
+      }
+
+      const y25 = yOf(25).toFixed(1);
+      const y50 = yOf(50).toFixed(1);
+      const curX = xOf(Math.min(maxDays, DAYS_ELAPSED)).toFixed(1);
+      const curY = yOf(Math.min(maxMB, MASTER_MB)).toFixed(1);
+
+      const svg = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto min-w-[360px]">
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1" />
+          <line x1="${padL}" y1="${y25}" x2="${W - padR}" y2="${y25}" stroke="var(--warning)" stroke-width="1.2" stroke-dasharray="4 3" />
+          <text x="${padL - 5}" y="${Number(y25) + 4}" text-anchor="end" font-size="12" fill="var(--warning)" font-family="monospace">25M</text>
+          <text x="${padL + 6}" y="${Number(y25) - 4}" font-size="12" fill="var(--warning)">手機瀏覽器流暢警戒線 (25 MB)</text>
+
+          <line x1="${padL}" y1="${y50}" x2="${W - padR}" y2="${y50}" stroke="var(--error)" stroke-width="1.2" stroke-dasharray="4 3" />
+          <text x="${padL - 5}" y="${Number(y50) + 4}" text-anchor="end" font-size="12" fill="var(--error)" font-family="monospace">50M</text>
+          <text x="${padL + 6}" y="${Number(y50) + 13}" font-size="12" fill="var(--error)">GitHub API 單檔 Base64 同步上限 (~50 MB)</text>
+
+          <polyline fill="none" stroke="var(--chart-2)" stroke-width="2.5" points="${pts.join(" ")}" />
+          <circle cx="${curX}" cy="${curY}" r="4.5" fill="var(--primary)" />
+          <text x="${Number(curX) + 8}" y="${Number(curY) - 4}" font-size="12" fill="var(--foreground)" font-weight="bold">目前 ${MASTER_MB} MB</text>
+
+          <text x="${xOf(0)}" y="${H - 8}" font-size="12" fill="var(--muted-foreground)" font-family="monospace">Day 0</text>
+          <text x="${xOf(30)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-family="monospace">30天</text>
+          <text x="${xOf(60)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-family="monospace">60天</text>
+          <text x="${xOf(90)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-family="monospace">90天</text>
+        </svg>
+      `;
+      document.getElementById("htmlSizeChartWrap").innerHTML = svg;
+    }
+
+    updateAll();
+    drawCollisionChart();
+    drawHtmlSizeChart();
+    setInterval(updateAll, 1000);
+    window.addEventListener("themechange", () => {
+      drawCollisionChart();
+      drawHtmlSizeChart();
+    });
+  </script>
+</body>
+</html>
