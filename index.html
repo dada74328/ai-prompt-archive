@@ -321,7 +321,7 @@
                 </div>
                 <div class="overflow-hidden">
                   <div id="studioFileName" class="font-medium text-white truncate">IMG_0055.JPG (京都水路閣自拍)</div>
-                  <div id="studioFileSize" class="text-neutral-500 text-[11px] mt-0.5">素材庫預設範例</div>
+                  <div id="studioFileSize" class="text-neutral-500 text-[11px] mt-0.5">相片備份預設範例</div>
                 </div>
               </div>
               <!-- Presets -->
@@ -397,7 +397,7 @@
           <div class="space-y-1">
             <div class="text-white font-medium text-xs">免費出圖＋自動備份至「生成圖成品」流程</div>
             <div class="text-neutral-400 text-[11px] leading-relaxed">
-              點右下角藍色按鈕複製完整任務指令 ➔ 貼回 <span class="text-indigo-300">Antigravity 對話框</span>（附上您的照片或寫「用素材裡的檔名」）➔ 立即免費生成高畫質成品並自動備份到雲端「生成圖成品」。
+              點右下角藍色按鈕複製完整任務指令 ➔ 貼回 <span class="text-indigo-300">Antigravity 對話框</span>（附上您的照片或寫「用相片備份裡的檔名」）➔ 立即免費生成高畫質成品並自動備份到雲端「生成圖成品」。
             </div>
           </div>
           <div class="flex flex-wrap sm:flex-col gap-1.5 flex-shrink-0">
@@ -1901,9 +1901,9 @@
       studioCurrentFileLabel = label;
       document.getElementById('studioPreview').src = src;
       document.getElementById('studioFileName').textContent = label;
-      document.getElementById('studioFileSize').textContent = '素材庫預設範例';
+      document.getElementById('studioFileSize').textContent = '相片備份預設範例';
       document.getElementById('canvasCompressNotice').textContent = '';
-      showToast(`已切換至素材：${label}`);
+      showToast(`已切換至相片備份範例：${label}`);
     }
 
     function getStudioPromptValue() {
@@ -1943,7 +1943,7 @@
       const overWarnPrefix = batchCount > 3
         ? `⚠️ 注意：本次請求 ${batchCount} 張已超過「單次最多 3 張」護欄，請依 image-generation-guardrail 先向我發出優先超量警告並等待確認！\n\n`
         : '';
-      const taskText = `${overWarnPrefix}請遵循 image-generation-guardrail（單次安全上限 ≤ 3 張；超過 3 張須先發出優先警告），幫我套用下方提示詞與我附上的參考照片（或雲端素材 ${studioCurrentFileLabel}）免費生成 ${batchCount} 張成品圖，生成完成後請給我下載、自動備份到 Google Drive「生成圖成品」（Folder ID：${STUDIO_DRIVE_FOLDER_ID}），並更新 quota-radar 用量儀表板：
+      const taskText = `${overWarnPrefix}請遵循 image-generation-guardrail（單次安全上限 ≤ 3 張；超過 3 張須先發出優先警告），幫我套用下方提示詞與我附上的參考照片（或雲端硬碟「相片備份」ID: 1r1prz965dBZg_E0hiM-kwL2Kfs1XkeSx 含子資料夾內的 ${studioCurrentFileLabel}）免費生成 ${batchCount} 張成品圖，生成完成後請給我下載、自動備份到 Google Drive「生成圖成品」（Folder ID：${STUDIO_DRIVE_FOLDER_ID}），並更新 quota-radar 用量儀表板：
 
 【風格配方】${title}
 【生成張數】${batchCount} 張（單次護欄上限 ≤ 3 張）
